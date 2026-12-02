@@ -22,6 +22,20 @@ jobs:
           go-version: ${{ matrix.go }}
       - run: make test
 
+  wrapnil:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cmd/wrapnil
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: cmd/wrapnil/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
   cover:
     runs-on: ubuntu-latest
     steps:

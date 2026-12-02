@@ -33,6 +33,29 @@ if err := do(); err != nil {
 return nil
 ```
 
+### wrapnil
+
+`cmd/wrapnil` finds the two ways this goes wrong:
+
+```go
+return errors.Wrap(f.Close(), "close") // fails every time: the result is not checked
+
+if v == nil {
+    return errors.Wrap(err, "no value") // err is nil here: an error without a cause
+}
+```
+
+```
+go install github.com/go-faster/errors/cmd/wrapnil@latest
+go vet -vettool=$(which wrapnil) ./...
+```
+
+Build it with the same Go toolchain that runs `go vet`. Errors that are known to be
+non-nil are not reported: constructors (`New`, `Errorf`, `Wrap`, `Join`), `ctx.Err()`,
+`context.Cause`, `http.ListenAndServe`, and functions of the same package whose every
+return is a non-nil error. For a check the analyzer can't follow, put
+`//wrapnil:ignore` on the line or the line above.
+
 ## Don't need traces?
 Call `errors.DisableTrace` or use build tag `noerrtrace`.
 
